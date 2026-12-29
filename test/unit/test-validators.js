@@ -146,6 +146,30 @@ test('Test validators.isString', async (t) =>{
     
   });
 
+  await t.test('accepts an empty string by default and with false', () => {
+    const allowEmpty = new Schema([[Required('message'), isString(false)]]);
+    const input = {message: ''};
+    assert.deepStrictEqual(sut.validate(input), input);
+    assert.deepStrictEqual(allowEmpty.validate(input), input);
+  });
+
+  await t.test('rejects an empty string when a truthy string is required', () => {
+    const nonEmpty = new Schema([[Required('message'), isString(true)]]);
+    const expectation = new Error('message: string must not be empty.');
+    expectation.isSchemaError = true;
+    assert.throws(() => nonEmpty.validate({message: ''}), expectation);
+  });
+
+  await t.test('keeps non-empty strings unchanged and still rejects other types', () => {
+    const nonEmpty = new Schema([[Required('message'), isString(true)]]);
+    for (const message of [' ', '0', 'false']) {
+      assert.deepStrictEqual(nonEmpty.validate({message}), {message});
+    }
+    for (const message of [false, 1]) {
+      assert.throws(() => nonEmpty.validate({message}), /is not a string/);
+    }
+  });
+
   await t.test('invalid', () => {
     const expectation = new Error('message: "" is not a string.');
     expectation.isSchemaError = true;
