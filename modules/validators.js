@@ -58,14 +58,16 @@ export function isArray() {
 };
 
 
-export function isString() {
-  /**
-   * Returns function that determines if a value is a string or not.
-   * @param {any} val the value from the configured field.
-   * @returns (function} the validation function.
-   */
+/**
+ * @param {boolean} [truthy=false] Reject the empty string when true.
+ * @returns {function} A string validator that preserves whitespace.
+ */
+export function isString(truthy = false) {
   function _isstring(val, schema, prop_name) {
     if (typeof val === 'string') {
+      if (truthy === true && val.length === 0) {
+        throw makeSchemaError(prop_name + ': string must not be empty.');
+      }
       return val;
     }
     else {
